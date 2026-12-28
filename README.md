@@ -4,6 +4,10 @@ A Python sketch: give a seed keyword, harvest Google Suggest alphabet soup sugge
 
 Write-up with honest limits: https://muhammadrauf.com/automated-seo-keyword-mapper-topic-clusters/
 
+![Screenshot](docs/screenshot.png)
+
+Demo output: offline fallback clustering of a sample keyword list, no API key used.
+
 ## Honest scope first
 
 This is a brainstorming harvest sketch, not a complete content strategy generator and not a writer ready content plan. The concurrent alphabet soup scraper and JSON clustering shape are sound starting points. Provenance, ranking, hierarchy, and demand data need building.
@@ -44,9 +48,7 @@ No environment example or boot time validation is committed. Use placeholders on
 
 ## Testing
 
-One test checks the live scraper returns a list. Before real use, add recorded suggestion fixtures and tests for partial harvest warnings, truncation ranking, malformed or invented model output, missing columns, prompt injection through suggestions, filename safety, and CSV formula injection. Pytest must be added to requirements first.
-
-Dependencies, Google Suggest, and the model were not run in the 27 December 2026 check. This README is based on a static trace of the committed source.
+Run `python -m pytest tests -q`. The suite checks the scraper returns a list. Checked 28 December 2026, 1 passed. Before real use, add recorded suggestion fixtures and tests for partial harvest warnings, truncation ranking, malformed or invented model output, missing columns, prompt injection through suggestions, filename safety, and CSV formula injection.
 
 ## Build order
 
