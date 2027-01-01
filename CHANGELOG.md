@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Model mappings are validated against the harvest before export: invented or duplicate keywords, empty clusters, and intents outside Informational, Transactional, and Navigational are dropped, and unmapped keywords are counted in the run output.
+- A missing model API key prints a clear message instead of crashing in the client constructor, and the uncalled mock clustering method that fabricated rows is removed.
+- Suggestions are cleaned, deduplicated across case and spacing variants, and sorted, so the 150 keyword cut is deterministic and reported when it happens.
+- The scraper uses https with at most five requests in flight, the CSV filename cannot escape the folder through a slash in the seed, and formula-like cells are exported as plain text.
+- Tests no longer call the live scraper; validation, filename, CSV safety, stubbed scraping, model validation, and the missing key path are covered offline.
+
 ## [0.1.0] - 2026-12-27
 
 Initial public release, published 2026-12-27.

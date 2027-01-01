@@ -12,19 +12,19 @@ Demo output: offline fallback clustering of a sample keyword list, no API key us
 
 This is a brainstorming harvest sketch, not a complete content strategy generator and not a writer ready content plan. The concurrent alphabet soup scraper and JSON clustering shape are sound starting points. Provenance, ranking, hierarchy, and demand data need building.
 
-- Alphabet soup, suffix only, English only: seed plus a to z, no prefixes, question modifiers, or comparison terms. Language hardcoded English, no country parameter. The endpoint is the undocumented Google Suggest toolbar feed over http with a bare Mozilla user agent, no fallback, no cache, no collection timestamp. People Also Ask is promised in the requirements document and absent in code.
-- Twenty seven requests, no brakes, no error record: all queries gather concurrently with no semaphore, delay, or jitter despite the comment promising delays. Non 200, timeout, connection error, and malformed XML all return the same empty list as no suggestions, so a blocked harvest and an empty niche look identical. XML parsing has no size limit.
-- The set eats the ranking, then 150 is a lottery: suggestions deduplicate into a set, become a list in arbitrary order, and clustering truncates to the first 150 with the rest silently dropped. No normalisation, so case and spacing variants count as distinct. Irrelevant suggestions are never filtered.
-- Clusters are flat rows wearing a pillar costume: Cluster, Intent, Keyword columns only. No pillar page record, primary keyword, hierarchy, internal link plan, volume, difficulty, cannibalization check, priority, or brief. Model output is unvalidated: invented, omitted, or duplicated keywords, extra or missing columns, and intent values outside the named set all pass through. Missing Intent crashes the summary after the CSV is saved. Seed and keywords enter the prompt directly, a prompt injection surface. Hardcoded older model.
-- No key, no mock, and a dead method that lies: the mapper calls the safe clustering method, which has no mock branch, and the client constructor can raise on a missing key before any graceful path. The uncalled method has a mock returning Care Guides and Buying rows for any seed, unlabelled. Dead code that fabricates output must be removed or labelled before anyone wires it up.
-- The CSV is not writer ready: alphabetical sort, no target URL, brief, outline, or priority. Filename replaces only spaces in the seed, so a slash writes elsewhere. Keyword cells starting with equals, plus, minus, or at signs are a spreadsheet formula injection risk.
-- The single test calls the live scraper and asserts a list, passing even if every request fails. Pytest is not in requirements, requests is listed and never imported, nothing is pinned.
+- Alphabet soup, suffix only, English only: seed plus a to z, no prefixes, question modifiers, or comparison terms. Language hardcoded English, no country parameter. The endpoint is the undocumented Google Suggest toolbar feed over https with a bare Mozilla user agent, no fallback, no cache, no collection timestamp. People Also Ask is promised in the requirements document and absent in code.
+- Twenty seven requests, bounded but no error record: queries gather with at most five in flight, still no delay or jitter. Non 200, timeout, connection error, and malformed XML all return the same empty list as no suggestions, so a blocked harvest and an empty niche look identical. XML parsing has no size limit.
+- Then 150 is still a cut, now a stated one: suggestions are cleaned, case and spacing variants deduplicated, and sorted before clustering, and a harvest over 150 prints how many keywords are left unmapped. Irrelevant suggestions are never filtered and there is still no ranking.
+- Clusters are flat rows wearing a pillar costume: Cluster, Intent, Keyword columns only. No pillar page record, primary keyword, hierarchy, internal link plan, volume, difficulty, cannibalization check, priority, or brief. Model output is validated before export: invented or duplicated keywords, extra columns, empty clusters, and intent values outside the named set are dropped, and the run prints how many harvested keywords were not mapped. Omitted keywords are still simply absent. Seed and keywords enter the prompt directly, a prompt injection surface. Hardcoded older model.
+- No key, no fabricated rows: a missing model key prints a clear message and clusters nothing. The old uncalled mock method that returned Care Guides and Buying rows for any seed is removed.
+- The CSV is not writer ready: alphabetical sort, no target URL, brief, outline, or priority. The filename is built from safe characters only, so a slash in the seed cannot write elsewhere, and cells starting with equals, plus, minus, or at signs are prefixed so spreadsheets show them as text.
+- Tests are offline: validation, filename, and CSV safety rules plus a stubbed scraper and model, with no live request. Pytest is not in requirements, requests is listed and never imported, nothing is pinned.
 - The old README setup example contained a key shaped value; it is removed here, and if it was ever real it must be revoked and rotated. The requirements document contains a backdating commit strategy. It was not followed: dates in the release and changelog are labelled honestly and nothing is backdated.
 
 ## What is in the code
 
-- Async autocomplete scraper: seed plus a to z against Google Suggest, XML parsing, set deduplication.
-- Keyword clustering via JSON mode model call, truncated to 150 keywords.
+- Async autocomplete scraper: seed plus a to z against Google Suggest over https, at most five requests in flight, cleaned and sorted deduplication.
+- Keyword clustering via JSON mode model call, truncated to 150 keywords with the cut reported, and every returned row validated against the harvest.
 - Mapper CLI with seed argument, pandas DataFrame, cluster sorted CSV export, and cluster intent summary.
 
 ## Installation
@@ -48,15 +48,15 @@ No environment example or boot time validation is committed. Use placeholders on
 
 ## Testing
 
-Run `python -m pytest tests -q`. The suite checks the scraper returns a list. Checked 28 December 2026, 1 passed. Before real use, add recorded suggestion fixtures and tests for partial harvest warnings, truncation ranking, malformed or invented model output, missing columns, prompt injection through suggestions, filename safety, and CSV formula injection.
+Run `python -m pytest tests -q`. The suite is offline and covers keyword cleaning, invented and duplicate model rows, bad intents, filename safety, CSV formula cells, a stubbed scraper, and the missing key path. Before real use, add recorded suggestion fixtures and tests for partial harvest warnings, truncation ranking, and prompt injection through suggestions.
 
 ## Build order
 
 1. Provenance per suggestion: query, locale, timestamp, per query success or failure, partial harvest warning.
-2. Bounded concurrency, delays with jitter, retries, https, cache.
+2. Delays with jitter, retries, cache. Bounded concurrency and https are done.
 3. Prefixes, question modifiers, language and country inputs.
-4. Normalise, filter, and rank before truncation. Report cut count.
-5. Schema validation: every keyword mapped once, no invented keywords, intent from the named set.
+4. Filter and rank before truncation. Normalising, deduplication, sorting, and reporting the cut count are done.
+5. Schema validation is done: every surviving keyword mapped once, no invented keywords, intent from the named set.
 6. Real hierarchy: pillar, child pages, primary keyword, internal links, cannibalization check.
 7. Demand data from a named source before prioritising. Export a brief.
 8. Pin dependencies, drop unused ones, add pytest and fixture based tests.
